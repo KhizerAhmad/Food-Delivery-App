@@ -1,8 +1,9 @@
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Formik, FormikHelpers } from 'formik'
-import { Text, View, TextInput, StyleSheet } from 'react-native'
+import { Text, View, TextInput, StyleSheet, Alert, ActivityIndicator } from 'react-native'
 import * as Yup from 'yup'
 import Button from '../components/Button'
+import { supabase } from '../lib/supabase'
 
 type initialCreate = {
     fullname: string,
@@ -29,15 +30,33 @@ const sign_up = () => {
             .required('Please confirm your password'),
     });
 
-const onSubmit = (values: initialCreate, { resetForm }: FormikHelpers<initialCreate>) => {
+const onSubmit = async (values: initialCreate, { resetForm, setSubmitting }: FormikHelpers<initialCreate>) => {
     console.log("Logging in as role:", role);
+    try{
+        const {error}=await supabase.auth.signUp({
+            email:values.email,
+            password:values.password
+        })
+        if (error){
+            if(error.message.includes("already registered")){
+                Alert.alert("Email","Email already registered")
+            }else{
+                Alert.alert('Sign Up',error.message);
+            }
+        }
+    }
+    catch(err:any){
+        Alert.alert('Network Error', err.message);
+    }
+    finally{
+        setSubmitting(false)
+    }
     resetForm();
-
     router.push(`/sign_in?role=${role}`)
 }
 return (
     <Formik initialValues={initialValue} validationSchema={productSchema} onSubmit={onSubmit}>
-        {({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => {
+        {({ handleChange, handleBlur, handleSubmit, values, errors, touched, isSubmitting }) => {
             return (
                 <View style={styles.container}>
                     <Text style={styles.label}>Full Name</Text>
@@ -93,7 +112,7 @@ return (
                         <Text style={styles.errorText}>{errors.confirmPassword}</Text>
                     )}
 
-                    <Button text={"Create Account"} onPress={handleSubmit as any} />
+                    <Button text={isSubmitting?"Creating Account...":"Create Account"} disabled={isSubmitting} onPress={handleSubmit as any} />
                     <Text onPress={() => router.push(`/sign_in?role=${role}`)} style={styles.textButton}>Sign in</Text>
                 </View>
             );
