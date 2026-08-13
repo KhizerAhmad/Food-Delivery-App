@@ -1,12 +1,11 @@
+import { useCart } from '@/providers/CartProvider';
 import products from '@/assets/data/products';
-import { Link, useLocalSearchParams } from 'expo-router'
-import {View,Pressable, Image, StyleSheet,Text} from 'react-native'
-import {Stack, useRouter } from "expo-router";
+import Button from '@/components/Button';
 import { PizzaSize } from '@/types';
+import { FontAwesome } from "@expo/vector-icons";
+import { Link, Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import Button from '@/app/components/Button';
-import { FontAwesome, Ionicons } from "@expo/vector-icons";
-import { useCart } from '@/app/providers/CartProvider';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 const defaultImage = 'https://notjustdev-dummy.s3.us-east-2.amazonaws.com/food/default.png'
 const sizes:PizzaSize[]=["S","M","L","XL"]

@@ -1,6 +1,6 @@
-import {FlatList, StyleSheet,View} from 'react-native'
 import orders from '@/assets/data/orders';
-import OrderListItem from '@/app/components/OrderListItem';
+import OrderListItem from '@/components/OrderListItem';
+import { FlatList, View } from 'react-native';
 
 const OrdersScreen = () => {
   return (

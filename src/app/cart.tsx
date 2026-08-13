@@ -1,7 +1,7 @@
-import { View, Text, StyleSheet, FlatList } from 'react-native'
-import { useCart } from './providers/CartProvider'
-import CartListItem from './components/CartListItem'
-import Button from './components/Button'
+import { FlatList, Text, View } from 'react-native'
+import Button from '../components/Button'
+import CartListItem from '../components/CartListItem'
+import { useCart } from '@/providers/CartProvider'
 
 const Cart = () => {
   const { items, total } = useCart()

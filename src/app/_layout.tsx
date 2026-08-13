@@ -1,6 +1,6 @@
 import { Stack } from "expo-router";
-import CartProvider from "./providers/CartProvider";
-import AuthProvider from "./providers/AuthProvider";
+import CartProvider from "@/providers/CartProvider";
+import AuthProvider from "@/providers/AuthProvider";
 
 export default function RootLayout() {
   return (

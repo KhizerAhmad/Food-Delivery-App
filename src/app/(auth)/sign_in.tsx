@@ -1,10 +1,9 @@
-import { View, Text, TextInput, StyleSheet, Alert } from 'react-native'
-import React from 'react'
-import { useLocalSearchParams, useRouter } from 'expo-router'
-import { Formik, FormikHelpers } from 'formik'
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Formik, FormikHelpers } from 'formik';
+import { Alert, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as Yup from 'yup';
-import Button from '../components/Button';
-import { supabase } from '../lib/supabase'
+import Button from '../../components/Button';
+import { supabase } from '@/lib/supabase';
 
 type initialCreate = {
   email: string,

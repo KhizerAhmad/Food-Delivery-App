@@ -1,5 +1,5 @@
 import { Children, createContext, PropsWithChildren, useContext, useState } from "react";
-import Cart from "../cart";
+import Cart from "@/app/cart";
 import { CartItem, Product } from "@/types";
 import { randomUUID } from "expo-crypto"
 

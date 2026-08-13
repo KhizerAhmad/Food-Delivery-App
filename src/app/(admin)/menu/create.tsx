@@ -1,11 +1,10 @@
-import { View, Text, StyleSheet, Image, TextInput,Alert } from 'react-native';
-import React from 'react';
-import { Formik, FormikHelpers } from 'formik';
-import * as Yup from 'yup';
-import * as ImagePicker from 'expo-image-picker';
-import { useLocalSearchParams, useRouter, Stack } from 'expo-router';
-import Button from '@/app/components/Button';
 import products from '@/assets/data/products';
+import Button from '@/components/Button';
+import * as ImagePicker from 'expo-image-picker';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { Formik, FormikHelpers } from 'formik';
+import { Alert, Image, StyleSheet, Text, TextInput, View } from 'react-native';
+import * as Yup from 'yup';
 
 const defaultImage = 'https://notjustdev-dummy.s3.us-east-2.amazonaws.com/food/default.png'
 type InitialCreate = {

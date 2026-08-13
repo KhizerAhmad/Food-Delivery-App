@@ -1,9 +1,9 @@
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Formik, FormikHelpers } from 'formik'
-import { Text, View, TextInput, StyleSheet, Alert, ActivityIndicator } from 'react-native'
+import { Alert, StyleSheet, Text, TextInput, View } from 'react-native'
 import * as Yup from 'yup'
-import Button from '../components/Button'
-import { supabase } from '../lib/supabase'
+import Button from '../../components/Button'
+import { supabase } from '@/lib/supabase';
 
 type initialCreate = {
     fullname: string,

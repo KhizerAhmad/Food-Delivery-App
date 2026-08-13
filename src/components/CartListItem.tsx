@@ -1,9 +1,7 @@
-import { View, Text, StyleSheet, Image, Pressable } from 'react-native';
-import React from 'react';
-import { CartItem } from '../../types';
-import { Link } from 'expo-router';
 import { FontAwesome } from '@expo/vector-icons';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import { useCart } from '../providers/CartProvider';
+import { CartItem } from '../types';
 
 type CartListItemProps = {
   cartItem: CartItem;

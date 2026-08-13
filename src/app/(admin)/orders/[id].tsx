@@ -1,9 +1,9 @@
-import OrderListItem from '@/app/components/OrderListItem';
 import orders from '@/assets/data/orders';
-import { Stack, useLocalSearchParams } from 'expo-router';
-import { StyleSheet, Text, View, FlatList, Pressable } from 'react-native';
-import OrderItemListItem from '@/app/components/OrderItemListItem';
+import OrderItemListItem from '@/components/OrderItemListItem';
+import OrderListItem from '@/components/OrderListItem';
 import { OrderStatusList } from '@/types';
+import { Stack, useLocalSearchParams } from 'expo-router';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
 const OrderDetails= () => {
     const {id}=useLocalSearchParams();
