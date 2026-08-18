@@ -47,7 +47,7 @@ const sign_in = () => {
         }
     resetForm();
     
-    router.push(`../(${role})`)
+    router.push(`../(tabs)`)
   }
 
   return (

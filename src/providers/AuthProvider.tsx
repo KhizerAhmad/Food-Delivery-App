@@ -3,35 +3,72 @@ import { createContext, PropsWithChildren, useContext, useEffect, useState } fro
 import { supabase } from "../lib/supabase";
 
 type authType = {
-    session: Session | null,
-    loading: boolean
-}
+  session: Session | null;
+  loading: boolean;
+  profile: any;
+  isAdmin: boolean;
+};
 
 const AuthContext = createContext<authType>({
-    session: null,
-    loading: true
-})
+  session: null,
+  loading: true,
+  profile: null,
+  isAdmin: false,
+});
 
 const AuthProvider = ({ children }: PropsWithChildren) => {
-    const [session, setSession] = useState<Session | null>(null)
-    const [loading, setLoading] = useState(true)
-    useEffect(() => {
-        const fetchSesssion = async () => {
-            const { data } = await supabase.auth.getSession();
-            setSession(data.session)
-            setLoading(false)
+  const [session, setSession] = useState<Session | null>(null);
+  const [profile, setProfile] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchSession = async () => {
+      const { data: { session: currentSession } } = await supabase.auth.getSession();
+      setSession(currentSession);
+      if (currentSession) {
+        const { data } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', currentSession.user.id)
+          .single();
+          
+        setProfile(data || null);
+      }
+      setLoading(false);
+    };
+
+    fetchSession();
+    const { data: authListener } = supabase.auth.onAuthStateChange(
+      async (_event, newSession) => {
+        setSession(newSession);
+
+        if (newSession) {
+          const { data } = await supabase
+            .from('profiles')
+            .select('*')
+            .eq('id', newSession.user.id)
+            .single();
+            
+          setProfile(data || null);
+        } else {
+          setProfile(null); // Clear profile on logout
         }
-        fetchSesssion()
-        supabase.auth.onAuthStateChange((_event, session) => {
-            setSession(session);
-        });
-    }, [])
-    return (
-        <AuthContext.Provider value={{ session, loading }}>
-            {children}
-        </AuthContext.Provider>
-    )
-}
+        setLoading(false);
+      }
+    );
+
+    // 3. Clean up subscription on unmount
+    return () => {
+      authListener.subscription.unsubscribe();
+    };
+  }, []);
+
+  return (
+    <AuthContext.Provider value={{session,loading,profile,isAdmin: profile?.group === "ADMIN"}}>
+      {children}
+    </AuthContext.Provider>
+  );
+};
 
 export default AuthProvider;
 
