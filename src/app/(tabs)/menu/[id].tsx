@@ -1,18 +1,24 @@
-import { useCart } from '@/providers/CartProvider';
-import products from '@/assets/data/products';
+import { usefetchProductID } from '@/api/products';
 import Button from '@/components/Button';
+import { useCart } from '@/providers/CartProvider';
 import { PizzaSize } from '@/types';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 const defaultImage = 'https://notjustdev-dummy.s3.us-east-2.amazonaws.com/food/default.png'
 const sizes:PizzaSize[]=["S","M","L","XL"]
 
 const ProductDetails = () => {
     const {id} = useLocalSearchParams();
+    const {data:product,isLoading,error}=usefetchProductID(Number(id));
+    if (isLoading) {
+      return <ActivityIndicator />;
+    }
+    if (error) {
+      return <Text>Failed to fetch product</Text>;
+    }
     const {addItem}=useCart();
-    const product=products.find((p)=>String(p.id)===id)
     const router=useRouter();
     const [selectedSize,setselectedSize]=useState<PizzaSize>("M")
     const addtoCart=()=>{
