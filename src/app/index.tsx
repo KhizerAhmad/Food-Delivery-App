@@ -25,7 +25,7 @@ const index = () => {
       <Link href={'/(admin)'} asChild>
         <Button text="Admin" />
       </Link>
-      {/* <Button text={"Sign out"} onPress={()=> supabase.auth.signOut()}/> */}
+      <Button text={"Sign out"} onPress={()=> supabase.auth.signOut()}/>
     </View>
   );
 };

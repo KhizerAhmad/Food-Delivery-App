@@ -1,12 +1,13 @@
-import products from '@/assets/data/products';
+import { useCreateProduct, useUpdateProduct, useFetchProductID, useDeleteProduct } from '@/api/products';
 import Button from '@/components/Button';
 import * as ImagePicker from 'expo-image-picker';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Formik, FormikHelpers } from 'formik';
-import { Alert, Image, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as Yup from 'yup';
 
-const defaultImage = 'https://notjustdev-dummy.s3.us-east-2.amazonaws.com/food/default.png'
+const defaultImage = 'https://notjustdev-dummy.s3.us-east-2.amazonaws.com/food/default.png';
+
 type InitialCreate = {
     image: string | null;
     name: string;
@@ -23,12 +24,13 @@ const productSchema = Yup.object().shape({
 
 const Create = () => {
     const router = useRouter();
+    const { id } = useLocalSearchParams();
+    const isUpdating = !!id;
 
-    const initialValue: InitialCreate = {
-        image: null,
-        name: '',
-        price: '',
-    };
+    const { mutate: insertProduct } = useCreateProduct();
+    const { mutate: updateProduct } = useUpdateProduct();
+    const {mutate: deleteProduct}=useDeleteProduct();
+    const { data: product, isLoading: isFetchingProduct } = useFetchProductID(Number(id));
 
     const pickImage = async (setFieldValue: (field: string, value: any) => void) => {
         let result = await ImagePicker.launchImageLibraryAsync({
@@ -48,40 +50,79 @@ const Create = () => {
         { resetForm }: FormikHelpers<InitialCreate>
     ) => {
         if (isUpdating) {
-            console.warn('Updating product ID:', id, values);
-            // TODO: Call update API / state function here
+            updateProduct(
+                {
+                    id: Number(id),
+                    name: values.name,
+                    price: parseFloat(values.price),
+                    image: values.image || product?.image || defaultImage,
+                },
+                {
+                    onSuccess: () => {
+                        resetForm();
+                        router.back();
+                    },
+                    onError: (error) => {
+                        Alert.alert('Error', error.message || 'Failed to update product');
+                    },
+                }
+            );
         } else {
-            console.warn('Creating product:', values);
-            // TODO: Call create API / state function here
+            insertProduct(
+                {
+                    name: values.name,
+                    price: parseFloat(values.price),
+                    image: values.image,
+                },
+                {
+                    onSuccess: () => {
+                        resetForm();
+                        router.back();
+                    },
+                    onError: (error) => {
+                        Alert.alert('Error', error.message || 'Failed to create product');
+                    },
+                }
+            );
         }
-
-        resetForm();
-        router.back();
     };
 
-    const { id } = useLocalSearchParams();
-    const isUpdating = !!id;
+    const onDelete = () => {
+        deleteProduct(Number(id),{
+            onSuccess:()=>{
+                router.push("/(admin)");
+            }
+        })
+    };
 
-    const onDelete=()=>{
-        console.warn("Delete!!!")
-    }
-    const confirmDelete=()=>{
-        Alert.alert("Confirm","Are you sure you wanna delete this product",[
+    const confirmDelete = () => {
+        Alert.alert("Confirm", "Are you sure you wanna delete this product", [
             {
-                text:"Delete",
-                style:"destructive",
-                onPress:()=>onDelete(),
+                text: "Delete",
+                style: "destructive",
+                onPress: () => onDelete(),
             },
             {
-                text:"Cancel"
+                text: "Cancel"
             }
-        ])
+        ]);
+    };
+
+    if (isUpdating && isFetchingProduct) {
+        return (
+            <View style={styles.container}>
+                <ActivityIndicator size="large" color="#3b82f6" />
+            </View>
+        );
     }
-    const product=products.find((p)=>p.id===Number(id))
 
     return (
         <Formik
-            initialValues={initialValue}
+            initialValues={{
+                image: product?.image || null,
+                name: product?.name || '',
+                price: product?.price ? String(product.price) : '',
+            }}
             enableReinitialize
             validationSchema={productSchema}
             onSubmit={onSubmit}
@@ -90,7 +131,7 @@ const Create = () => {
                 <View style={styles.container}>
                     <Stack.Screen options={{ title: isUpdating ? "Update Product" : "Create Product" }} />
                     <Image
-                        source={{ uri: values.image || (isUpdating ? product?.image : defaultImage) }}
+                        source={{ uri: values.image || defaultImage }}
                         style={styles.image}
                         resizeMode="contain"
                     />
@@ -103,7 +144,7 @@ const Create = () => {
 
                     <Text style={styles.label}>Name</Text>
                     <TextInput
-                        placeholder={isUpdating?product?.name:"Margarita..."}
+                        placeholder="Margarita..."
                         style={styles.input}
                         value={values.name}
                         onChangeText={handleChange('name')}
@@ -115,7 +156,7 @@ const Create = () => {
 
                     <Text style={styles.label}>Price ($)</Text>
                     <TextInput
-                        placeholder={isUpdating?String(product?.price):"9.99"}
+                        placeholder="9.99"
                         style={styles.input}
                         keyboardType="decimal-pad"
                         value={values.price}
