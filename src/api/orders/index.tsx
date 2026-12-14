@@ -3,6 +3,8 @@ import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../providers/AuthProvider';
 import { Order } from '../../types';
 
+
+//Supabase is being used as the backend and db
 export const useInsertOrder = () => {
   const { session } = useAuth();
 
